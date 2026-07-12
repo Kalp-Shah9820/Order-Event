@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Commerce Pulse</title>
+<style>
+  :root{
+    --bg:#0b1020; --panel:#141a2e; --panel2:#1b2338; --line:#26304d;
+    --txt:#e8ecf7; --mut:#8792ad; --accent:#5b8bff; --accent2:#37e0c8;
+    --ok:#37e0c8; --warn:#ffb454; --bad:#ff5c7a; --dup:#9b8cff;
+    --shadow:0 8px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#182246,var(--bg));
+    color:var(--txt);font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  header{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--line);
+    position:sticky;top:0;background:rgba(11,16,32,.85);backdrop-filter:blur(8px);z-index:5}
+  .logo{font-weight:800;font-size:20px;letter-spacing:.3px}
+  .logo b{color:var(--accent2)}
+  .pulse{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(55,224,200,.6);
+    animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(55,224,200,.5)}70%{box-shadow:0 0 0 12px rgba(55,224,200,0)}100%{box-shadow:0 0 0 0 rgba(55,224,200,0)}}
+  .conn{font-size:12px;color:var(--mut)}
+  .spacer{flex:1}
+  .rate{font-variant-numeric:tabular-nums;color:var(--accent2);font-weight:700}
+  .sim{background:rgba(255,92,122,.14);color:var(--bad);border:1px solid rgba(255,92,122,.4);
+    padding:8px 13px;border-radius:9px;font-weight:700;font-size:12.5px;cursor:pointer;transition:.15s}
+  .sim:hover{background:rgba(255,92,122,.24)}
+  .sim:disabled{opacity:.5;cursor:default}
+  .toast{position:fixed;top:70px;right:22px;background:var(--bad);color:#fff;padding:11px 16px;border-radius:10px;
+    font-weight:600;box-shadow:var(--shadow);opacity:0;transform:translateY(-8px);pointer-events:none;
+    transition:.25s;z-index:10}
+  .toast.show{opacity:1;transform:none}
+  main{padding:18px 22px 40px;max-width:1500px;margin:0 auto}
+  .grid{display:grid;gap:16px}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:16px}
+  .cols{grid-template-columns:1.15fr .85fr;align-items:start}
+  @media(max-width:1000px){.cols{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
+    border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+  .card h3{margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);font-weight:700}
+  .kpi .v{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+  .kpi .l{color:var(--mut);font-size:12px;margin-top:4px}
+  .kpi .d{font-size:12px;margin-top:6px;color:var(--accent2)}
+  .flash{animation:flash .6s ease}
+  @keyframes flash{0%{color:var(--accent2)}100%{color:var(--txt)}}
+  /* live tape */
+  .tape{max-height:420px;overflow:auto}
+  .row{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;
+    padding:9px 10px;border-radius:10px;margin-bottom:6px;background:var(--panel2);border:1px solid transparent;
+    animation:slidein .35s ease}
+  @keyframes slidein{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .row .who{font-weight:600}
+  .row .sub{color:var(--mut);font-size:12px}
+  .amt{font-variant-numeric:tabular-nums;font-weight:700}
+  .tag{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:999px}
+  .t-ok{background:rgba(55,224,200,.14);color:var(--ok)}
+  .t-suspicious{background:rgba(255,180,84,.16);color:var(--warn)}
+  .t-fraud{background:rgba(255,92,122,.18);color:var(--bad)}
+  .t-malformed{background:rgba(139,151,173,.18);color:var(--mut)}
+  .t-duplicate{background:rgba(155,140,255,.18);color:var(--dup)}
+  .row.fraud{border-color:rgba(255,92,122,.5);background:rgba(255,92,122,.07)}
+  .row.suspicious{border-color:rgba(255,180,84,.35)}
+  .reason{grid-column:1/-1;color:var(--warn);font-size:12px;margin-top:2px}
+  /* alerts */
+  .alert{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;margin-bottom:8px;
+    background:rgba(255,92,122,.08);border:1px solid rgba(255,92,122,.25)}
+  .alert.malformed{background:rgba(139,151,173,.08);border-color:rgba(139,151,173,.25)}
+  .alert .s{font-weight:800;color:var(--bad);font-variant-numeric:tabular-nums}
+  .alert.malformed .s{color:var(--mut)}
+  .muted{color:var(--mut)}
+  /* charts */
+  svg{display:block;width:100%;height:auto}
+  .bar-row{display:grid;grid-template-columns:120px 1fr auto;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+  .bar-track{background:var(--panel);border-radius:6px;height:16px;overflow:hidden}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:6px;transition:width .5s}
+  .etl{display:flex;gap:6px;flex-wrap:wrap}
+  .etl b{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:var(--mut)}
+  .dot{width:22px;height:22px;border-radius:6px;background:var(--ok)}
+  .dot.bad{background:var(--bad)}
+  /* AI */
+  .ai-in{display:flex;gap:8px;margin-bottom:12px}
+  .ai-in input{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--txt);
+    padding:11px 13px;border-radius:10px;font-size:14px}
+  .ai-in button{background:var(--accent);color:#fff;border:0;padding:0 18px;border-radius:10px;font-weight:700;cursor:pointer}
+  .ai-in button:disabled{opacity:.5;cursor:default}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+  .chip{font-size:12px;background:var(--panel2);border:1px solid var(--line);color:var(--mut);
+    padding:6px 10px;border-radius:999px;cursor:pointer}
+  .chip:hover{color:var(--txt);border-color:var(--accent)}
+  .answer{background:var(--panel2);border-left:3px solid var(--accent2);padding:12px 14px;border-radius:8px;margin-bottom:10px}
+  .answer .txt{font-size:15px;margin-bottom:8px}
+  details{margin-top:6px}
+  summary{cursor:pointer;color:var(--mut);font-size:12px}
+  pre{overflow:auto;background:var(--bg);padding:10px;border-radius:8px;color:#b9c4e6;font-size:12px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:8px}
+  th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--line)}
+  th{color:var(--mut);font-weight:600}
+  .err{color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <span class="pulse" id="pulse"></span>
+  <span class="logo">Commerce&nbsp;<b>Pulse</b></span>
+  <span class="conn" id="conn">connecting…</span>
+  <span class="spacer"></span>
+  <button id="sim" class="sim">⚠ Simulate attack</button>
+  <span class="conn">live rate&nbsp; <span class="rate"><span id="ops">0</span>/s</span></span>
+</header>
+<div id="toast" class="toast"></div>
+
+<main>
+  <!-- KPI row -->
+  <div class="grid kpis">
+    <div class="card kpi"><div class="v" id="k-rev">₹0</div><div class="l">Revenue (loaded)</div><div class="d" id="k-liverev">+₹0 live</div></div>
+    <div class="card kpi"><div class="v" id="k-orders">0</div><div class="l">Clean orders</div><div class="d" id="k-liveord">+0 live this session</div></div>
+    <div class="card kpi"><div class="v" id="k-aov">₹0</div><div class="l">Avg order value</div><div class="d" id="k-basket">0 items / order</div></div>
+    <div class="card kpi"><div class="v" id="k-quality">0%</div><div class="l">Data quality</div><div class="d" id="k-raw">0 raw events</div></div>
+    <div class="card kpi"><div class="v" id="k-alerts" style="color:var(--bad)">0</div><div class="l">Risk flags (session)</div><div class="d" id="k-fraud" style="color:var(--warn)">0 fraud · 0 suspicious</div></div>
+  </div>
+
+  <div class="grid cols">
+    <!-- LEFT column -->
+    <div class="grid" style="gap:16px">
+      <div class="card">
+        <h3>⚡ Live order feed</h3>
+        <div class="tape" id="tape"><div class="muted">waiting for the stream…</div></div>
+      </div>
+
+      <div class="card">
+        <h3>🤖 Ask your data <span id="ai-badge" class="muted" style="font-weight:400;text-transform:none;letter-spacing:0"></span></h3>
+        <div class="chips" id="chips">
+          <span class="chip">Top 5 products by revenue</span>
+          <span class="chip">Which customer spent the most?</span>
+          <span class="chip">How many orders in the last hour?</span>
+          <span class="chip">Average order value today</span>
+        </div>
+        <div class="ai-in">
+          <input id="ai-q" placeholder="Ask a question about your orders…" />
+          <button id="ai-go">Ask</button>
+        </div>
+        <div id="ai-out"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT column -->
+    <div class="grid" style="gap:16px">
+      <div class="card">
+        <h3>🛡️ Risk &amp; anomaly alerts</h3>
+        <div id="alerts"><div class="muted">no alerts yet — all clear</div></div>
+      </div>
+      <div class="card">
+        <h3>📈 Revenue by hour</h3>
+        <div id="chart-rev"><div class="muted">loading…</div></div>
+      </div>
+      <div class="card">
+        <h3>🏆 Top products (live session)</h3>
+        <div id="chart-prod"><div class="muted">waiting for orders…</div></div>
+      </div>
+      <div class="card">
+        <h3>🔁 Recent ETL runs</h3>
+        <div class="etl" id="etl"><div class="muted">loading…</div></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const fmt = n => '₹' + Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});
+const fmtN = n => Number(n||0).toLocaleString('en-IN');
+let sessionFraud=0, sessionSusp=0, sessionAlerts=0;
+
+/* ---------- WebSocket live feed ---------- */
+function connect(){
+  const proto = location.protocol==='https:'?'wss':'ws';
+  const ws = new WebSocket(`${proto}://${location.host}/ws`);
+  ws.onopen = ()=>{ $('#conn').textContent='● live'; $('#conn').style.color='var(--ok)'; };
+  ws.onclose = ()=>{ $('#conn').textContent='reconnecting…'; $('#conn').style.color='var(--warn)'; setTimeout(connect,2000); };
+  ws.onmessage = ev => {
+    const m = JSON.parse(ev.data);
+    if(m.type==='event') onEvent(m);
+    else if(m.type==='stats') onStats(m);
+  };
+}
+function onStats(m){
+  $('#ops').textContent = m.orders_per_sec;
+  $('#k-liverev').textContent = '+'+fmt(m.live_revenue)+' live';
+  $('#k-liveord').textContent = '+'+fmtN(m.live_orders)+' live this session';
+  renderLiveProducts(m.top_live||[]);
+}
+const tape = $('#tape');
+function onEvent(m){
+  if(tape.firstChild && tape.firstChild.classList===undefined) tape.innerHTML='';
+  const row = document.createElement('div');
+  row.className = 'row ' + (m.level==='fraud'?'fraud':m.level==='suspicious'?'suspicious':'');
+  const prod = (m.product_names||[]).slice(0,2).join(', ') || '—';
+  row.innerHTML = `
+    <span class="tag t-${m.level}">${m.level}</span>
+    <div><div class="who">${m.user_name||'user '+ (m.user_id??'?')}</div>
+      <div class="sub">${prod}${m.item_count?` · ${m.item_count} items`:''} · #${m.order_id}</div></div>
+    <div class="amt">${m.amount!=null?fmt(m.amount):'—'}</div>
+    <div class="sub">score ${m.score}</div>
+    ${m.reasons&&m.reasons.length?`<div class="reason">⚠ ${m.reasons.join(' · ')}</div>`:''}`;
+  tape.prepend(row);
+  while(tape.children.length>40) tape.removeChild(tape.lastChild);
+  if(m.level==='fraud'||m.level==='suspicious'||m.level==='malformed'){ sessionAlerts++; pushAlert(m); }
+  if(m.level==='fraud') sessionFraud++;
+  if(m.level==='suspicious') sessionSusp++;
+  $('#k-alerts').textContent = fmtN(sessionAlerts);
+  $('#k-fraud').textContent = `${sessionFraud} fraud · ${sessionSusp} suspicious`;
+}
+const alerts = $('#alerts');
+function pushAlert(m){
+  if(alerts.firstChild && alerts.firstChild.classList && alerts.firstChild.classList.contains('muted')) alerts.innerHTML='';
+  const a = document.createElement('div');
+  a.className = 'alert '+(m.level==='malformed'?'malformed':'');
+  const reason = (m.reasons&&m.reasons[0]) || (m.level==='malformed'?'bad/missing fields':'flagged');
+  a.innerHTML = `<span class="s">${m.score}</span>
+    <div><div><b>${m.level.toUpperCase()}</b> — ${m.user_name||'user '+(m.user_id??'?')} ${m.amount!=null?'· '+fmt(m.amount):''}</div>
+    <div class="sub muted">${reason}</div></div>`;
+  alerts.prepend(a);
+  while(alerts.children.length>10) alerts.removeChild(alerts.lastChild);
+}
+function renderLiveProducts(list){
+  const el = $('#chart-prod');
+  if(!list.length){ return; }
+  const max = Math.max(...list.map(x=>x[1]));
+  el.innerHTML = list.map(([name,units])=>`
+    <div class="bar-row"><span title="${name}">${name}</span>
+    <div class="bar-track"><div class="bar-fill" style="width:${Math.round(100*units/max)}%"></div></div>
+    <span>${units}</span></div>`).join('');
+}
+
+/* ---------- REST-driven panels ---------- */
+async function loadSummary(){
+  try{
+    const s = await (await fetch('/api/summary')).json();
+    setFlash('#k-rev', fmt(s.revenue));
+    setFlash('#k-orders', fmtN(s.clean_orders));
+    $('#k-aov').textContent = fmt(s.avg_order_value);
+    $('#k-basket').textContent = (s.avg_basket||0)+' items / order';
+    $('#k-quality').textContent = (s.quality?.quality_pct??0)+'%';
+    $('#k-raw').textContent = fmtN(s.raw_events)+' raw events';
+  }catch(e){}
+}
+function setFlash(sel,val){ const el=$(sel); if(el.textContent!==val){el.textContent=val; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');} }
+
+async function loadRevChart(){
+  try{
+    const data = await (await fetch('/api/revenue-by-hour?hours=24')).json();
+    const el = $('#chart-rev');
+    if(!data.length){ el.innerHTML='<div class="muted">no orders yet</div>'; return; }
+    const W=440,H=150,P=26;
+    const xs = data.map((_,i)=>i), ys = data.map(d=>d.revenue);
+    const maxY = Math.max(...ys)*1.15||1;
+    const x = i => P + (W-2*P)*(data.length<2?0.5:i/(data.length-1));
+    const y = v => H-P - (H-2*P)*(v/maxY);
+    const pts = data.map((d,i)=>`${x(i)},${y(d.revenue)}`).join(' ');
+    const area = `${P},${H-P} ${pts} ${x(data.length-1)},${H-P}`;
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#5b8bff" stop-opacity=".45"/><stop offset="1" stop-color="#5b8bff" stop-opacity="0"/></linearGradient></defs>
+      <polygon points="${area}" fill="url(#g)"/>
+      <polyline points="${pts}" fill="none" stroke="#5b8bff" stroke-width="2.5"/>
+      ${data.map((d,i)=>`<circle cx="${x(i)}" cy="${y(d.revenue)}" r="2.6" fill="#37e0c8"/>`).join('')}
+      <text x="${P}" y="14" fill="#8792ad" font-size="10">${fmt(maxY)}</text>
+    </svg><div class="muted" style="font-size:12px">last ${data.length}h · peak ${fmt(Math.max(...ys))}</div>`;
+  }catch(e){}
+}
+async function loadEtl(){
+  try{
+    const runs = await (await fetch('/api/etl-runs?limit=14')).json();
+    const el = $('#etl');
+    if(!runs.length){ el.innerHTML='<div class="muted">no runs yet — trigger the DAG</div>'; return; }
+    el.innerHTML = runs.reverse().map(r=>{
+      const bad = (r.dropped_bad||0) > (r.loaded||0);
+      const t = new Date(r.run_ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+      return `<b title="scanned ${r.raw_scanned} · loaded ${r.loaded} · dropped ${r.dropped_bad} · dupes ${r.duplicates}">
+        <span class="dot ${bad?'bad':''}"></span>${t}</b>`;
+    }).join('');
+  }catch(e){}
+}
+
+/* ---------- AI analyst ---------- */
+async function checkAI(){
+  try{ const h = await (await fetch('/api/health')).json();
+    $('#ai-badge').textContent = h.ai_enabled ? '· Gemini connected' : '· set GEMINI_API_KEY to enable';
+  }catch(e){}
+}
+async function ask(q){
+  const out = $('#ai-out'), btn = $('#ai-go');
+  q = (q||$('#ai-q').value).trim(); if(!q) return;
+  $('#ai-q').value = q; btn.disabled=true; out.innerHTML='<div class="muted">thinking…</div>';
+  try{
+    const r = await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
+    const d = await r.json();
+    if(!r.ok){ out.innerHTML = `<div class="answer err">⚠ ${d.error||'failed'}</div>`; btn.disabled=false; return; }
+    let tbl='';
+    if(d.rows&&d.rows.length){
+      tbl = `<table><thead><tr>${d.columns.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${
+        d.rows.slice(0,10).map(row=>`<tr>${d.columns.map(c=>`<td>${row[c]??''}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    }
+    out.innerHTML = `<div class="answer"><div class="txt">💡 ${d.answer}</div>${tbl}
+      <details><summary>SQL (${d.model})</summary><pre>${d.sql}</pre></details></div>`;
+  }catch(e){ out.innerHTML = `<div class="answer err">⚠ ${e.message}</div>`; }
+  btn.disabled=false;
+}
+$('#ai-go').onclick = ()=>ask();
+$('#ai-q').addEventListener('keydown', e=>{ if(e.key==='Enter') ask(); });
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>ask(c.textContent));
+
+/* ---------- attack simulator ---------- */
+function toast(msg){
+  const t=$('#toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3200);
+}
+$('#sim').onclick = async ()=>{
+  const b=$('#sim'); b.disabled=true; const old=b.textContent; b.textContent='firing…';
+  try{
+    const r = await fetch('/api/simulate/fraud',{method:'POST'});
+    const d = await r.json();
+    if(r.ok) toast(`⚠ Attack injected: ${d.orders_sent} orders from user #${d.user_id} — watch the feed`);
+    else toast('simulate failed: '+(d.error||'error'));
+  }catch(e){ toast('simulate failed: '+e.message); }
+  setTimeout(()=>{ b.disabled=false; b.textContent=old; }, 1500);
+};
+
+/* ---------- boot ---------- */
+connect(); checkAI();
+loadSummary(); loadRevChart(); loadEtl();
+setInterval(loadSummary, 5000);
+setInterval(loadRevChart, 20000);
+setInterval(loadEtl, 15000);
+</script>
+</body>
+</html>

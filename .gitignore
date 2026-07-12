@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Airflow runtime
+airflow/logs/
+airflow/plugins/
+standalone_admin_password.txt
+
+# Env / secrets — NEVER commit real secrets.
+# .env holds your local config incl. the Gemini API key; it is ignored.
+# Contributors copy .env.example -> .env and fill in their own values.
+.env
+
+# OS
+.DS_Store
+Thumbs.db
